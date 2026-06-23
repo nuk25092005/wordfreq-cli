@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wordfreq-cli"
+version = "0.1.0"
+description = "Count word frequencies in text files and print the top N."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "P. Dawson" }]
+license = { text = "MIT" }
+
+[project.scripts]
+wordfreq = "wordfreq.cli:main"
+
+[tool.setuptools]
+packages = ["wordfreq"]
