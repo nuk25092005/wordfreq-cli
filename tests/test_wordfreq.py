@@ -36,6 +36,11 @@ class OrderingTest(unittest.TestCase):
     def test_zero_limit_returns_every_row(self):
         self.assertEqual(len(top_counts(count_text("one two three"), 0)), 3)
 
+    def test_merge_keeps_earlier_file_position(self):
+        tally = count_text("delta charlie")
+        tally.merge(count_text("charlie bravo"))
+        self.assertEqual([row.word for row in tally.rows()], ["charlie", "delta", "bravo"])
+
 
 class MergeTest(unittest.TestCase):
     def test_merge_keeps_earlier_position(self):
@@ -80,6 +85,19 @@ class CliTest(unittest.TestCase):
         self.write("a.txt", "alpha")
         names = [path.name for path in expand([str(self.root / "*.txt")])]
         self.assertEqual(names, ["a.txt", "b.txt"])
+
+    def test_glob_order_decides_ties(self):
+        self.write("a.txt", "alpha")
+        self.write("b.txt", "beta")
+        code, out, _ = self.run_cli(str(self.root / "*.txt"), "--quiet")
+        self.assertEqual(code, 0)
+        self.assertEqual([line.split()[-1] for line in out.splitlines()], ["alpha", "beta"])
+
+    def test_min_length_applies_to_cli(self):
+        path = self.write("a.txt", "a bb ccc")
+        code, out, _ = self.run_cli(str(path), "--min-length", "2", "--quiet")
+        self.assertEqual(code, 0)
+        self.assertEqual([line.split()[-1] for line in out.splitlines()], ["bb", "ccc"])
 
     def test_missing_file_exits_two(self):
         code, _, err = self.run_cli(str(self.root / "nope.txt"))
